@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Search,
   ShoppingBag,
+  ShoppingCart,
   Trash2,
   X,
 } from 'lucide-react';
@@ -391,7 +392,7 @@ export function PosModule({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           {isSafeImageUrl(tenant.logoUrl) && (
-            <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 dark:border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-white border border-[#dcebff] dark:border-sky-800/50 shadow-[0_6px_18px_rgba(14,76,160,0.08)] overflow-hidden flex items-center justify-center shrink-0">
               <img
                 src={tenant.logoUrl}
                 alt={`Logo ${tenant.name}`}
@@ -400,10 +401,10 @@ export function PosModule({
             </div>
           )}
           <div className="min-w-0">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+            <p className="text-xs font-medium text-[#3b72b5] dark:text-sky-400/90 truncate">
               {todayLabel} · {activeBranch?.name || 'Cabang Pusat'}
             </p>
-            <h1 className="text-xl lg:text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-0.5 truncate">
+            <h1 className="text-xl lg:text-2xl font-bold tracking-tight text-[#0b2545] dark:text-white mt-0.5 truncate">
               {tenant.name}
             </h1>
           </div>
@@ -411,19 +412,19 @@ export function PosModule({
         <div className="flex flex-wrap items-center gap-3">
           {tab === 'register' && (
             <div className="relative w-full sm:w-72">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#3b72b5] dark:text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={handleBarcodeEnter}
                 placeholder="Cari produk atau scan barcode..."
-                className="w-full pl-10 pr-9 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:border-blue-500"
+                className="w-full pl-10 pr-10 py-2.5 text-sm rounded-full border border-[#d6e7ff] dark:border-sky-800/60 bg-white/95 dark:bg-[#0d1f3a] text-[#0b2545] dark:text-white placeholder:text-[#5d7ca6] shadow-[0_4px_14px_rgba(14,76,160,0.06)] focus:outline-none focus:border-[#007aff]"
               />
-              <Barcode className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Barcode className="w-4 h-4 text-[#3b72b5] dark:text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           )}
-          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-xl">
+          <div className="inline-flex items-center gap-1 p-1 bg-[#e3effe]/90 dark:bg-[#0d1f3a] border border-[#cfe3ff] dark:border-sky-800/60 rounded-full shadow-[0_4px_12px_rgba(14,76,160,0.05)]">
             {[
               { id: 'register', label: 'Kasir' },
               { id: 'history', label: 'Riwayat' },
@@ -432,10 +433,10 @@ export function PosModule({
               <button
                 key={t.id}
                 onClick={() => setTab(t.id as typeof tab)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap shrink-0 ${
                   tab === t.id
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-[#007aff] text-white shadow-[0_4px_12px_rgba(0,122,255,0.28)]'
+                    : 'text-[#1e3d6b] dark:text-slate-300 hover:text-[#0b2545] dark:hover:text-white'
                 }`}
               >
                 {t.label}
@@ -446,37 +447,37 @@ export function PosModule({
       </div>
 
       {error && (
-        <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between">
+        <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between">
           <span>{error}</span>
           <button onClick={() => setError('')} className="ml-3 text-rose-500"><X className="w-3.5 h-3.5" /></button>
         </div>
       )}
       {feedback && (
-        <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-xs text-blue-700 dark:text-blue-300 flex items-center justify-between">
+        <div className="p-3 rounded-2xl bg-blue-50 dark:bg-blue-950/50 border border-[#cfe3ff] dark:border-blue-800 text-xs text-[#0055c4] dark:text-blue-300 flex items-center justify-between">
           <span>{feedback}</span>
-          <button onClick={() => setFeedback('')} className="ml-3 text-blue-500"><X className="w-3.5 h-3.5" /></button>
+          <button onClick={() => setFeedback('')} className="ml-3 text-[#007aff]"><X className="w-3.5 h-3.5" /></button>
         </div>
       )}
 
       {tab === 'register' && (
         <div className="overflow-x-auto pb-2 -mx-1 px-1">
-          <div className="grid grid-cols-12 gap-3 lg:gap-6 items-start min-w-[740px] md:min-w-0">
+          <div className="grid grid-cols-12 gap-3 lg:gap-5 items-start min-w-[740px] md:min-w-0">
           {/* Left Product Catalog Grid (Always 3 per row matching desktop) */}
           <div className="col-span-8 space-y-3 lg:space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+              <h2 className="text-lg font-bold tracking-tight text-[#0b2545] dark:text-white">
                 Pilih Produk Terbaik
               </h2>
               {catFilter !== 'all' ? (
                 <button
                   type="button"
                   onClick={() => setCatFilter('all')}
-                  className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                  className="text-xs font-semibold text-[#007aff] dark:text-sky-400 hover:underline"
                 >
                   Lihat Semua
                 </button>
               ) : (
-                <span className="text-xs text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-medium text-[#3b72b5] dark:text-slate-400">
                   {filteredProducts.length} produk · Shift {openShift ? 'Aktif' : 'Belum Dibuka'}
                 </span>
               )}
@@ -487,10 +488,10 @@ export function PosModule({
               <button
                 type="button"
                 onClick={() => setCatFilter('all')}
-                className={`px-4 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
                   catFilter === 'all'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    ? 'bg-[#007aff] text-white shadow-[0_6px_14px_rgba(0,122,255,0.28)]'
+                    : 'bg-white/90 dark:bg-[#0d1f3a] border border-[#d6e7ff] dark:border-sky-800/60 text-[#1e3d6b] dark:text-slate-300 hover:bg-white dark:hover:bg-[#142d52]'
                 }`}
               >
                 Semua
@@ -500,10 +501,10 @@ export function PosModule({
                   key={c.id}
                   type="button"
                   onClick={() => setCatFilter(c.id)}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
                     catFilter === c.id
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      ? 'bg-[#007aff] text-white shadow-[0_6px_14px_rgba(0,122,255,0.28)]'
+                      : 'bg-white/90 dark:bg-[#0d1f3a] border border-[#d6e7ff] dark:border-sky-800/60 text-[#1e3d6b] dark:text-slate-300 hover:bg-white dark:hover:bg-[#142d52]'
                   }`}
                 >
                   {c.name}
@@ -512,9 +513,9 @@ export function PosModule({
             </div>
 
             {filteredProducts.length === 0 ? (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-12 text-center">
-                <Search className="w-6 h-6 text-slate-400 mx-auto mb-2" />
-                <p className="text-sm text-slate-600 dark:text-slate-400">
+              <div className="bg-white dark:bg-[#0c1a33] border border-[#dcebff] dark:border-sky-900/50 rounded-2xl p-12 text-center shadow-[0_10px_28px_rgba(14,76,160,0.06)]">
+                <Search className="w-6 h-6 text-[#6b93c9] mx-auto mb-2" />
+                <p className="text-sm text-[#4c6b94] dark:text-slate-400">
                   Tidak ada produk ditemukan untuk filter ini. Tambahkan produk beserta fotonya di modul Produk &amp; Katalog.
                 </p>
               </div>
@@ -530,14 +531,14 @@ export function PosModule({
                       onClick={() => {
                         if (!outOfStock) addToCart(p);
                       }}
-                      className={`group bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl lg:rounded-2xl p-2.5 lg:p-4 flex flex-col gap-2 lg:gap-3 transition-all ${
+                      className={`group bg-white dark:bg-[#0c1a33] border border-[#dcebff] dark:border-sky-900/50 rounded-2xl p-2.5 lg:p-3.5 flex flex-col gap-2 lg:gap-3 shadow-[0_8px_24px_rgba(14,76,160,0.06)] transition-all ${
                         outOfStock
-                          ? 'opacity-65 cursor-not-allowed'
-                          : 'cursor-pointer hover:border-blue-500/60 hover:shadow-sm'
+                          ? 'opacity-90 cursor-not-allowed'
+                          : 'cursor-pointer hover:border-[#007aff]/60 hover:shadow-[0_12px_28px_rgba(0,122,255,0.12)]'
                       }`}
                     >
                       {/* Centered Product Photo */}
-                      <div className="relative aspect-[4/3] rounded-lg lg:rounded-xl bg-slate-50/90 dark:bg-slate-800/70 overflow-hidden flex items-center justify-center">
+                      <div className="relative aspect-[4/3] rounded-xl bg-[#f5f9ff] dark:bg-slate-800/70 overflow-hidden flex items-center justify-center">
                         {hasImg ? (
                           <img
                             src={p.imageUrl}
@@ -545,7 +546,7 @@ export function PosModule({
                             className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
                           />
                         ) : (
-                          <div className="flex flex-col items-center gap-1 text-slate-300 dark:text-slate-600">
+                          <div className="flex flex-col items-center gap-1 text-[#9bb8df] dark:text-slate-600">
                             <Package className="w-7 h-7 lg:w-9 lg:h-9" />
                             <span className="text-[9px] lg:text-[10px] font-medium uppercase tracking-wide">
                               {p.categoryName || 'Produk'}
@@ -554,31 +555,31 @@ export function PosModule({
                         )}
                       </div>
 
-                      {/* Name + Blue Price */}
+                      {/* Name + Bright Blue Price */}
                       <div className="flex-1 min-w-0 space-y-0.5 lg:space-y-1">
                         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-0.5 lg:gap-2">
-                          <h3 className="text-xs lg:text-sm font-bold text-slate-900 dark:text-white line-clamp-1">
+                          <h3 className="text-xs lg:text-sm font-bold text-[#0b2545] dark:text-white line-clamp-1">
                             {p.name}
                           </h3>
-                          <span className="text-xs lg:text-sm font-bold font-mono tabular-nums text-blue-600 dark:text-blue-400 shrink-0">
+                          <span className="text-xs lg:text-sm font-bold font-mono tabular-nums text-[#007aff] dark:text-sky-400 shrink-0">
                             {formatCurrency(p.sellPrice, tenant.currency)}
                           </span>
                         </div>
-                        <p className="text-[10px] lg:text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 lg:line-clamp-2 min-h-[1rem] lg:min-h-[2rem]">
+                        <p className="text-[10px] lg:text-[11px] text-[#4c6b94] dark:text-slate-400 line-clamp-1 lg:line-clamp-2 min-h-[1rem] lg:min-h-[2rem]">
                           {p.description || `${p.sku} · ${p.categoryName || 'Umum'} · ${p.unit}${p.variant ? ` (${p.variant})` : ''}`}
                         </p>
                       </div>
 
-                      {/* Stock status + Add to Cart button */}
+                      {/* Stock status + Add to Cart / Habis pill */}
                       <div className="flex items-center justify-between gap-1.5 pt-0.5 lg:pt-1">
-                        <span className={`inline-flex items-center gap-1 text-[10px] lg:text-[11px] font-medium tabular-nums truncate ${
+                        <span className={`inline-flex items-center gap-1.5 text-[10px] lg:text-[11px] font-semibold tabular-nums truncate ${
                           outOfStock
-                            ? 'text-rose-600 dark:text-rose-400'
+                            ? 'text-rose-500 dark:text-rose-400'
                             : stockQty <= p.minStock
                               ? 'text-amber-600 dark:text-amber-400'
-                              : 'text-slate-600 dark:text-slate-400'
+                              : 'text-[#3b5c8a] dark:text-slate-400'
                         }`}>
-                          <span className={`w-1.5 h-1.5 lg:w-2 lg:h-2 rounded-full shrink-0 ${
+                          <span className={`w-2 h-2 rounded-full shrink-0 ${
                             outOfStock ? 'bg-rose-500' : 'bg-amber-400'
                           }`} />
                           {outOfStock ? 'Habis' : `Stok ${stockQty}`}
@@ -590,7 +591,11 @@ export function PosModule({
                             e.stopPropagation();
                             addToCart(p);
                           }}
-                          className="px-2 lg:px-3 py-1 lg:py-1.5 rounded-md lg:rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] lg:text-[11px] font-semibold transition-colors disabled:bg-slate-300 dark:disabled:bg-slate-700 shrink-0"
+                          className={`px-2.5 lg:px-3.5 py-1 lg:py-1.5 rounded-full text-[10px] lg:text-[11px] font-semibold transition-all shrink-0 ${
+                            outOfStock
+                              ? 'bg-[#e3efff] dark:bg-slate-800 text-[#2c4f7c] dark:text-slate-400'
+                              : 'bg-[#007aff] hover:bg-[#0066e0] text-white shadow-[0_4px_12px_rgba(0,122,255,0.24)]'
+                          }`}
                         >
                           {outOfStock ? 'Habis' : 'Tambah'}
                         </button>
@@ -603,11 +608,13 @@ export function PosModule({
           </div>
 
           {/* Right Order & Checkout Panel (Always on the right matching desktop) */}
-          <div className="col-span-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl lg:rounded-2xl p-3 lg:p-5 space-y-3 lg:space-y-4 sticky top-20">
+          <div className="col-span-4 bg-white dark:bg-[#0c1a33] border border-[#dcebff] dark:border-sky-900/50 rounded-2xl lg:rounded-3xl p-3.5 lg:p-5 space-y-3.5 lg:space-y-4 shadow-[0_14px_38px_rgba(14,76,160,0.09)] sticky top-20">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <ShoppingBag className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                <div className="w-7 h-7 rounded-lg bg-[#e6f1ff] dark:bg-blue-950/60 flex items-center justify-center text-[#007aff] dark:text-sky-400">
+                  <ShoppingBag className="w-4 h-4" />
+                </div>
+                <h2 className="text-base font-bold text-[#0b2545] dark:text-white">
                   Pesanan ({totals.itemsCount})
                 </h2>
               </div>
@@ -616,7 +623,7 @@ export function PosModule({
                   type="button"
                   onClick={() => setCart([])}
                   title="Kosongkan keranjang"
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-rose-600 hover:border-rose-200 transition-colors"
+                  className="p-1.5 rounded-full border border-[#dcebff] dark:border-slate-700 text-[#4c6b94] hover:text-rose-600 hover:border-rose-200 transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -624,7 +631,7 @@ export function PosModule({
             </div>
 
             {/* Order Type Switcher */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               {[
                 { id: 'dine', label: 'Di Tempat' },
                 { id: 'pickup', label: 'Ambil' },
@@ -634,10 +641,10 @@ export function PosModule({
                   key={ot.id}
                   type="button"
                   onClick={() => setOrderType(ot.id as typeof orderType)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border ${
                     orderType === ot.id
-                      ? 'bg-blue-600 text-white border-blue-500'
-                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      ? 'bg-[#007aff] text-white border-[#007aff] shadow-[0_6px_14px_rgba(0,122,255,0.25)]'
+                      : 'bg-[#f4f8ff] dark:bg-[#081529] text-[#1e3d6b] dark:text-slate-300 border-[#dcebff] dark:border-sky-900/50 hover:bg-[#e8f2ff] dark:hover:bg-[#102546]'
                   }`}
                 >
                   {ot.label}
@@ -646,9 +653,13 @@ export function PosModule({
             </div>
 
             {cart.length === 0 ? (
-              <div className="py-10 text-center space-y-1.5 rounded-xl bg-slate-50/70 dark:bg-slate-800/30 border border-dashed border-slate-200 dark:border-slate-800">
-                <ShoppingBag className="w-6 h-6 text-slate-300 dark:text-slate-600 mx-auto" />
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+              <div className="py-7 px-3 text-center space-y-2.5">
+                <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-[#eaf3ff] to-[#dcebff] dark:from-blue-950/60 dark:to-sky-900/40 flex items-center justify-center mx-auto">
+                  <ShoppingCart className="w-9 h-9 text-[#007aff] dark:text-sky-400" strokeWidth={2.1} />
+                  <span className="absolute -top-1 right-0 w-2.5 h-1 rounded-full bg-[#007aff] -rotate-45" />
+                  <span className="absolute top-2 -right-2 w-2.5 h-1 rounded-full bg-[#007aff] rotate-12" />
+                </div>
+                <p className="text-xs font-medium text-[#2c4a73] dark:text-slate-400 max-w-[180px] mx-auto leading-relaxed">
                   Klik produk di sebelah kiri atau scan barcode.
                 </p>
               </div>
@@ -718,15 +729,15 @@ export function PosModule({
               </ul>
             )}
 
-            <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <div className="space-y-2.5 pt-3 border-t border-[#e8f2ff] dark:border-sky-900/40">
               <div>
-                <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[11px] font-semibold text-[#3b5c8a] dark:text-slate-400 mb-1">
                   Pelanggan (Opsional / Wajib Tempo)
                 </label>
                 <select
                   value={selectedCustomerId}
                   onChange={(e) => setSelectedCustomerId(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 focus:outline-none focus:border-blue-500"
+                  className="w-full px-3 py-2 text-xs font-medium rounded-xl border border-[#d6e7ff] dark:border-sky-800/60 bg-[#f6faff] dark:bg-[#081529] text-[#0b2545] dark:text-slate-100 focus:outline-none focus:border-[#007aff]"
                 >
                   <option value="">Pelanggan Umum (Walk-in)</option>
                   {customers.map((c) => (
@@ -739,7 +750,7 @@ export function PosModule({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#3b5c8a] dark:text-slate-400 mb-1">
                     Diskon Order (%)
                   </label>
                   <input
@@ -748,16 +759,16 @@ export function PosModule({
                     max={100}
                     value={orderDiscountPct}
                     onChange={(e) => setOrderDiscountPct(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-1.5 text-xs font-mono font-semibold tabular-nums rounded-xl border border-[#d6e7ff] dark:border-sky-800/60 bg-[#f6faff] dark:bg-[#081529] text-[#0b2545] dark:text-white focus:outline-none focus:border-[#007aff]"
                   />
                 </div>
                 <div className="flex items-end pb-1.5">
-                  <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1e3d6b] dark:text-slate-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={applyTax}
                       onChange={(e) => setApplyTax(e.target.checked)}
-                      className="rounded accent-blue-600"
+                      className="rounded accent-[#007aff]"
                     />
                     Pajak {tenant.taxRate}%
                   </label>
@@ -765,16 +776,16 @@ export function PosModule({
               </div>
             </div>
 
-            {/* Order Totals Summary */}
-            <div className="space-y-1.5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
-              <div className="flex justify-between text-slate-600 dark:text-slate-400">
+            {/* Order Totals Summary Bar matching pastel-blue pill */}
+            <div className="space-y-2 pt-2 text-xs">
+              <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#e6f1ff] dark:bg-blue-950/50 border border-[#cfe3ff] dark:border-sky-800/40 font-semibold text-[#0b2545] dark:text-white">
                 <span>Item ({totals.itemsCount})</span>
-                <span className="font-mono font-semibold tabular-nums text-blue-600 dark:text-blue-400">
+                <span className="font-mono font-bold tabular-nums text-[#007aff] dark:text-sky-400">
                   {formatCurrency(totals.subtotal, tenant.currency)}
                 </span>
               </div>
               {totals.discountAmount > 0 && (
-                <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                <div className="flex justify-between px-1 text-[#4c6b94] dark:text-slate-400">
                   <span>Diskon ({totals.effectiveDiscPct}%)</span>
                   <span className="font-mono font-semibold tabular-nums text-rose-500">
                     -{formatCurrency(totals.discountAmount, tenant.currency)}
@@ -782,22 +793,22 @@ export function PosModule({
                 </div>
               )}
               {totals.taxAmount > 0 && (
-                <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                <div className="flex justify-between px-1 text-[#4c6b94] dark:text-slate-400">
                   <span>Pajak ({tenant.taxRate}%)</span>
                   <span className="font-mono tabular-nums">{formatCurrency(totals.taxAmount, tenant.currency)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-base font-bold text-slate-900 dark:text-white pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex justify-between px-1 text-base font-bold text-[#0b2545] dark:text-white pt-2 border-t border-[#e8f2ff] dark:border-sky-900/40">
                 <span>Total Bayar</span>
-                <span className="font-mono tabular-nums text-blue-600 dark:text-blue-400">
+                <span className="font-mono tabular-nums text-[#007aff] dark:text-sky-400">
                   {formatCurrency(totals.total, tenant.currency)}
                 </span>
               </div>
             </div>
 
             {/* Payments Selector */}
-            <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <h3 className="text-xs font-bold text-slate-900 dark:text-white">
+            <div className="space-y-2.5 pt-2 border-t border-[#e8f2ff] dark:border-sky-900/40">
+              <h3 className="text-xs font-bold text-[#0b2545] dark:text-white">
                 Pembayaran
               </h3>
               <div className="grid grid-cols-3 gap-1.5">
@@ -813,10 +824,10 @@ export function PosModule({
                     key={m.id}
                     type="button"
                     onClick={() => setPaymentMethod(m.id as Sale['paymentMethod'])}
-                    className={`py-2 px-2 text-xs font-semibold rounded-lg border transition-colors ${
+                    className={`py-2 px-2 text-xs font-semibold rounded-xl border transition-all ${
                       paymentMethod === m.id
-                        ? 'bg-slate-900 dark:bg-blue-600 text-white border-slate-900 dark:border-blue-600'
-                        : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                        ? 'bg-[#007aff] text-white border-[#007aff] shadow-[0_4px_12px_rgba(0,122,255,0.25)]'
+                        : 'bg-[#f4f8ff] dark:bg-[#081529] border-[#dcebff] dark:border-sky-900/50 text-[#1e3d6b] dark:text-slate-300 hover:bg-[#e8f2ff] dark:hover:bg-[#102546]'
                     }`}
                   >
                     {m.label}
@@ -826,7 +837,7 @@ export function PosModule({
 
               {paymentMethod === 'cash' && (
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#1e3d6b] dark:text-slate-300 mb-1">
                     Uang Diterima
                   </label>
                   <input
@@ -835,10 +846,10 @@ export function PosModule({
                     value={cashTendered}
                     onChange={(e) => setCashTendered(e.target.value)}
                     placeholder={String(totals.total)}
-                    className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-xl border border-[#dcebff] dark:border-sky-900/50 bg-[#f6faff] dark:bg-[#081529] text-[#0b2545] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#007aff]/20 focus:border-[#007aff]"
                   />
                   {Number(cashTendered) > totals.total && (
-                    <p className="text-xs text-blue-600 dark:text-blue-400 font-mono font-semibold mt-1 tabular-nums">
+                    <p className="text-xs text-[#007aff] dark:text-sky-400 font-mono font-semibold mt-1 tabular-nums">
                       Kembalian: {formatCurrency(Number(cashTendered) - totals.total, tenant.currency)}
                     </p>
                   )}
@@ -861,9 +872,9 @@ export function PosModule({
                       <button
                         type="button"
                         onClick={() => setQrisModalOpen(true)}
-                        className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-[#dcebff] dark:border-sky-900/50 bg-[#f6faff] dark:bg-[#081529] text-xs font-semibold text-[#1e3d6b] dark:text-slate-200 hover:bg-[#e8f2ff] dark:hover:bg-[#102546] transition-colors"
                       >
-                        <Maximize2 className="w-3.5 h-3.5" />
+                        <Maximize2 className="w-3.5 h-3.5 text-[#007aff]" />
                         Perbesar Layar QRIS untuk Pembeli
                       </button>
                     </>
@@ -891,7 +902,7 @@ export function PosModule({
 
               {paymentMethod === 'split' && (
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#1e3d6b] dark:text-slate-300 mb-1">
                     Porsi Tunai (sisanya non-tunai)
                   </label>
                   <input
@@ -899,7 +910,7 @@ export function PosModule({
                     min={0}
                     value={splitCash}
                     onChange={(e) => setSplitCash(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 focus:outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-xl border border-[#dcebff] dark:border-sky-900/50 bg-[#f6faff] dark:bg-[#081529] text-[#0b2545] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#007aff]/20 focus:border-[#007aff]"
                   />
                 </div>
               )}
@@ -909,14 +920,14 @@ export function PosModule({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Catatan transaksi (opsional)"
-                className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950 focus:outline-none focus:border-blue-500"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#dcebff] dark:border-sky-900/50 bg-[#f6faff] dark:bg-[#081529] text-[#0b2545] dark:text-white placeholder:text-[#6f8fb8] focus:outline-none focus:ring-2 focus:ring-[#007aff]/20 focus:border-[#007aff]"
               />
             </div>
 
             <button
               onClick={handleCheckout}
               disabled={busy || cart.length === 0}
-              className="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition-colors disabled:opacity-50"
+              className="w-full py-3 px-4 rounded-full bg-[#007aff] hover:bg-[#0066d6] text-white text-sm font-bold shadow-[0_10px_22px_rgba(0,122,255,0.28)] transition-all disabled:opacity-50 disabled:shadow-none"
             >
               {busy ? 'Memproses...' : 'Checkout'}
             </button>
@@ -926,7 +937,7 @@ export function PosModule({
       )}
 
       {tab === 'history' && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+        <div className="bg-white/95 dark:bg-[#0c1a33]/95 border border-[#dcebff] dark:border-sky-900/50 rounded-3xl shadow-[0_10px_28px_rgba(14,76,165,0.06)] overflow-hidden">
           {branchSales.length === 0 ? (
             <div className="p-10 text-center text-sm text-slate-500">Belum ada transaksi tercatat.</div>
           ) : (

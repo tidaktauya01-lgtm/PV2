@@ -4,10 +4,10 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-pv2-navy: #0b1120;
-  --color-pv2-slate: #0f172a;
-  --color-pv2-blue: #2563eb;
-  --color-pv2-cyan: #2563eb;
+  --color-pv2-navy: #0b2545;
+  --color-pv2-slate: #0c1a33;
+  --color-pv2-blue: #007aff;
+  --color-pv2-cyan: #007aff;
 }
 
 @layer base {
@@ -18,7 +18,7 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+    @apply bg-[#eef5ff] text-[#0b2545] dark:bg-[#061124] dark:text-slate-100;
   }
 
   button,
@@ -73,3 +73,130 @@
     border: none !important;
   }
 }
+
+@keyframes login-kenburns {
+  0% {
+    transform: scale(1.06) translate3d(0%, 0%, 0);
+  }
+  33% {
+    transform: scale(1.13) translate3d(-1.8%, -1.2%, 0);
+  }
+  66% {
+    transform: scale(1.1) translate3d(1.6%, 0.9%, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(0%, 0%, 0);
+  }
+}
+
+@keyframes login-float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(10px, -18px, 0) scale(1.05);
+  }
+}
+
+@keyframes login-float-med {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-14px, 14px, 0) scale(0.96);
+  }
+}
+
+@keyframes login-spin-slow {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes login-shimmer {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.25;
+  }
+  82% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(220%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes login-particle-rise {
+  0% {
+    transform: translate3d(0, 24px, 0) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(14px, -96px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.animate-login-kenburns {
+  animation: login-kenburns 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-login-float-slow {
+  animation: login-float-slow 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-login-float-med {
+  animation: login-float-med 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-login-spin-slow {
+  animation: login-spin-slow 34s linear infinite;
+  will-change: transform;
+}
+
+.animate-login-spin-reverse {
+  animation: login-spin-slow 46s linear infinite reverse;
+  will-change: transform;
+}
+
+.animate-login-shimmer {
+  animation: login-shimmer 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-login-particle {
+  animation: login-particle-rise 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-login-kenburns,
+  .animate-login-float-slow,
+  .animate-login-float-med,
+  .animate-login-spin-slow,
+  .animate-login-spin-reverse,
+  .animate-login-shimmer,
+  .animate-login-particle {
+    animation: none !important;
+  }
+}
+

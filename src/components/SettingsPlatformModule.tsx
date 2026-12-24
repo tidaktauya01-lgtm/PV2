@@ -2069,28 +2069,31 @@ export function PlatformAdminModule({
               </div>
             )}
 
-            {/* Live Preview on Dark Login Background */}
-            <div className="rounded-xl bg-[#020308] border border-slate-800 p-4 space-y-2">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                Pratinjau di Halaman Login
-              </p>
-              <div className="flex items-center gap-2.5">
-                {isSafeImageUrl(brandingForm.appLogoUrl) ? (
-                  <div className="w-9 h-9 rounded-lg bg-white overflow-hidden flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(37,99,235,0.45)]">
-                    <img
-                      src={brandingForm.appLogoUrl.trim()}
-                      alt="Pratinjau logo aplikasi"
-                      className="w-full h-full object-contain"
-                    />
-                  </div>
-                ) : (
-                  <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center font-bold text-xs text-white shrink-0 shadow-[0_0_20px_rgba(37,99,235,0.5)]">
-                    {(brandingForm.badgeText.trim() || 'PV2').slice(0, 4)}
-                  </div>
-                )}
-                <span className="text-sm font-semibold tracking-tight text-white/95 truncate">
-                  {brandingForm.appName.trim() || DEFAULT_PLATFORM_BRANDING.appName}
-                </span>
+            {/* Live Preview on Pastel Login Background */}
+            <div className="relative overflow-hidden rounded-xl border border-[#dcebff] dark:border-sky-900/60 p-4 space-y-2 bg-gradient-to-br from-[#f2f8ff] via-[#e8f3ff] to-[#dceeff]">
+              <div className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full bg-[#cfe6ff]/80" />
+              <div className="relative z-10 space-y-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-[#526c91]">
+                  Pratinjau di Halaman Login
+                </p>
+                <div className="inline-flex items-center gap-2.5">
+                  {isSafeImageUrl(brandingForm.appLogoUrl) ? (
+                    <div className="w-9 h-9 rounded-xl bg-white overflow-hidden flex items-center justify-center shrink-0 border border-[#dcebff] shadow-[0_6px_16px_rgba(14,76,160,0.12)]">
+                      <img
+                        src={brandingForm.appLogoUrl.trim()}
+                        alt="Pratinjau logo aplikasi"
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                  ) : (
+                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#007aff] to-[#005ad6] flex items-center justify-center font-bold text-xs text-white shrink-0 shadow-[0_8px_18px_rgba(0,122,255,0.28)]">
+                      {(brandingForm.badgeText.trim() || 'PV2').slice(0, 4)}
+                    </div>
+                  )}
+                  <span className="text-sm font-bold tracking-tight text-[#0b2545] truncate">
+                    {brandingForm.appName.trim() || DEFAULT_PLATFORM_BRANDING.appName}
+                  </span>
+                </div>
               </div>
             </div>
 

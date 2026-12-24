@@ -386,10 +386,10 @@ function RetailApp() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
+      <div className="min-h-screen bg-[#eef5ff] dark:bg-[#061124] flex items-center justify-center">
         <div className="text-center space-y-3">
           {isSafeImageUrl(appBranding.appLogoUrl) ? (
-            <div className="w-10 h-10 rounded-lg bg-white border border-slate-200 dark:border-slate-700 overflow-hidden flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-white border border-[#dcebff] dark:border-sky-900/50 shadow-[0_8px_20px_rgba(0,122,255,0.12)] overflow-hidden flex items-center justify-center mx-auto">
               <img
                 src={appBranding.appLogoUrl}
                 alt={`Logo ${appBranding.appName}`}
@@ -397,11 +397,13 @@ function RetailApp() {
               />
             </div>
           ) : (
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center font-bold text-xs text-white mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#007aff] to-[#005ecb] shadow-[0_8px_20px_rgba(0,122,255,0.28)] flex items-center justify-center font-bold text-xs text-white mx-auto">
               {appBranding.badgeText.slice(0, 4)}
             </div>
           )}
-          <p className="text-xs text-slate-500">Memuat ruang kerja {appBranding.appName}...</p>
+          <p className="text-xs font-medium text-[#2b528c] dark:text-sky-300/80">
+            Memuat ruang kerja {appBranding.appName}...
+          </p>
         </div>
       </div>
     );
@@ -421,30 +423,30 @@ function RetailApp() {
 
   if (!user.emailVerified && !bypassEmailVerify) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 space-y-4">
-          <h1 className="text-lg font-semibold text-slate-900 dark:text-white">
+      <div className="min-h-screen bg-[#eef5ff] dark:bg-[#061124] flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-white dark:bg-[#0c1a33] border border-[#dcebff] dark:border-sky-900/50 rounded-3xl shadow-[0_18px_45px_rgba(14,76,165,0.1)] p-8 space-y-4">
+          <h1 className="text-lg font-bold text-[#0b2545] dark:text-white">
             Verifikasi email Anda
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Demi keamanan isolasi data multi-tenant, mohon verifikasi tautan yang kami kirimkan ke <span className="font-medium text-slate-900 dark:text-white">{user.email}</span> lalu muat ulang halaman ini.
+          <p className="text-sm text-[#4a6a97] dark:text-slate-400">
+            Demi keamanan isolasi data multi-tenant, mohon verifikasi tautan yang kami kirimkan ke <span className="font-semibold text-[#0b2545] dark:text-white">{user.email}</span> lalu muat ulang halaman ini.
           </p>
           <div className="flex flex-wrap gap-2">
             <button
               onClick={async () => {
                 await sendEmailVerification(user);
               }}
-              className="px-4 py-2 rounded-lg bg-slate-900 dark:bg-blue-600 text-white text-xs font-medium"
+              className="px-4 py-2 rounded-full bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-semibold shadow-[0_6px_16px_rgba(0,122,255,0.25)] transition-colors"
             >
               Kirim Ulang Verifikasi
             </button>
             <button
               onClick={() => window.location.reload()}
-              className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium"
+              className="px-4 py-2 rounded-full border border-[#dcebff] dark:border-sky-900/50 bg-[#f6faff] dark:bg-[#081529] text-[#1e3d6b] dark:text-slate-200 text-xs font-semibold hover:bg-[#e8f2ff] transition-colors"
             >
               Sudah Verifikasi, Muat Ulang
             </button>
-            <button onClick={handleSignOut} className="px-4 py-2 text-xs text-rose-600 hover:underline">
+            <button onClick={handleSignOut} className="px-4 py-2 text-xs font-medium text-rose-600 hover:underline">
               Keluar
             </button>
           </div>
@@ -498,16 +500,33 @@ function RetailApp() {
   const activeNavMeta = NAV_ITEMS.find((n) => n.key === activeModule);
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#0B1120] text-slate-200 select-none">
+    <div className="relative flex flex-col h-full bg-[#f7fbff] dark:bg-[#081529] text-[#0b2545] dark:text-slate-200 border-r border-[#dcebff] dark:border-sky-900/50 select-none overflow-hidden">
+      {/* Subtle decorative pastel wave & potted plant accent matching reference */}
+      <div className="pointer-events-none absolute bottom-12 left-0 right-0 h-44 overflow-hidden" aria-hidden="true">
+        <div className="absolute -left-10 bottom-0 w-44 h-44 rounded-full bg-[#dceeff]/75 dark:bg-sky-600/10" />
+        <div className="absolute left-16 -bottom-10 w-36 h-36 rounded-full bg-[#eaf4ff]/90 dark:bg-blue-500/10" />
+        <svg
+          viewBox="0 0 110 110"
+          className="absolute bottom-4 right-5 w-20 h-20 opacity-90 dark:opacity-20"
+          fill="none"
+        >
+          <path d="M40 104 L45 72 H65 L70 104 Z" fill="#dbeafe" />
+          <path d="M55 72 C55 54 54 38 55 18" stroke="#22c55e" strokeWidth="3" strokeLinecap="round" />
+          <path d="M55 58 C40 52 28 38 22 24 C36 26 48 36 55 58 Z" fill="#22c55e" />
+          <path d="M55 54 C70 48 82 36 88 22 C74 24 62 34 55 54 Z" fill="#4ade80" />
+          <path d="M55 38 C46 28 42 14 44 4 C52 12 56 24 55 38 Z" fill="#16a34a" />
+        </svg>
+      </div>
+
       {/* Brand Lockup */}
-      <div className="h-16 px-3 lg:px-5 flex items-center justify-between border-b border-white/10 shrink-0">
+      <div className="relative z-10 h-16 px-3 lg:px-5 flex items-center justify-between border-b border-[#e5f0ff] dark:border-sky-900/40 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <div
-            className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs text-white shrink-0 overflow-hidden"
+            className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs text-white shrink-0 overflow-hidden shadow-[0_6px_16px_rgba(14,76,160,0.12)] border border-[#dcebff] dark:border-sky-800/50"
             style={{
               backgroundColor: isSafeImageUrl(activeTenant.logoUrl)
                 ? '#FFFFFF'
-                : activeTenant.brandColor || '#2563EB',
+                : activeTenant.brandColor || '#007AFF',
             }}
           >
             {isSafeImageUrl(activeTenant.logoUrl) ? (
@@ -521,12 +540,12 @@ function RetailApp() {
             )}
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-white truncate">{activeTenant.name}</p>
-            <p className="text-[11px] text-slate-400 truncate">{appBranding.appName}</p>
+            <p className="text-sm font-bold text-[#0b2545] dark:text-white truncate">{activeTenant.name}</p>
+            <p className="text-[11px] font-medium text-[#3b72b5] dark:text-sky-400/90 truncate">{appBranding.appName}</p>
           </div>
         </div>
         <button
-          className="md:hidden text-slate-400 hover:text-white"
+          className="md:hidden text-[#4c6b94] hover:text-[#0b2545] dark:text-slate-400 dark:hover:text-white"
           onClick={() => setMobileMenuOpen(false)}
           aria-label="Tutup menu"
         >
@@ -535,7 +554,7 @@ function RetailApp() {
       </div>
 
       {/* Tenant Switcher */}
-      <div className="px-3 py-3 border-b border-white/10">
+      <div className="relative z-10 px-3 py-3 border-b border-[#e5f0ff] dark:border-sky-900/40">
         <div className="flex items-center gap-1.5">
           <select
             value={activeTenant.id}
@@ -547,11 +566,11 @@ function RetailApp() {
                 setActiveModule('dashboard');
               }
             }}
-            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-blue-500"
+            className="flex-1 min-w-0 px-3 py-2 rounded-full bg-[#ebf4ff] dark:bg-[#0f2242] border border-[#d2e4ff] dark:border-sky-800/60 text-xs font-semibold text-[#0b2545] dark:text-slate-100 focus:outline-none focus:border-[#007aff]"
             aria-label="Pilih perusahaan"
           >
             {tenants.map((t) => (
-              <option key={t.id} value={t.id} className="bg-slate-900 text-white">
+              <option key={t.id} value={t.id} className="bg-white dark:bg-slate-900 text-[#0b2545] dark:text-white">
                 {t.name}
               </option>
             ))}
@@ -560,7 +579,7 @@ function RetailApp() {
             <button
               onClick={() => setCreatingTenant(true)}
               title="Tambah Perusahaan Baru"
-              className="p-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 shrink-0"
+              className="p-2 rounded-full bg-[#ebf4ff] dark:bg-[#0f2242] border border-[#d2e4ff] dark:border-sky-800/60 text-[#007aff] dark:text-sky-400 hover:bg-[#dcebff] dark:hover:bg-[#173059] shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -569,7 +588,7 @@ function RetailApp() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+      <nav className="relative z-10 flex-1 overflow-y-auto px-3 py-4 space-y-1">
         {allowedNavItems.map((item) => {
           const Icon = item.icon;
           const active = activeModule === item.key;
@@ -580,10 +599,10 @@ function RetailApp() {
                 setActiveModule(item.key);
                 setMobileMenuOpen(false);
               }}
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                 active
-                  ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white'
-                  : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  ? 'bg-gradient-to-r from-[#007aff] to-[#1a8cff] text-white shadow-[0_8px_20px_rgba(0,122,255,0.28)]'
+                  : 'text-[#2c4a73] dark:text-slate-400 hover:text-[#0b2545] dark:hover:text-white hover:bg-[#e8f2ff] dark:hover:bg-white/5'
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />
@@ -594,7 +613,7 @@ function RetailApp() {
       </nav>
 
       {/* Account Footer */}
-      <div className="p-4 border-t border-white/10 flex items-center justify-between gap-2 shrink-0">
+      <div className="relative z-10 m-3 p-3 rounded-2xl bg-white/90 dark:bg-[#0d1f3a] border border-[#dcebff] dark:border-sky-900/50 shadow-[0_6px_20px_rgba(14,76,160,0.06)] flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <img
             src={user.photoURL || AVATAR_FALLBACK}
@@ -603,19 +622,19 @@ function RetailApp() {
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).style.display = 'none';
             }}
-            className="w-8 h-8 rounded-full object-cover shrink-0 border border-white/15"
+            className="w-8 h-8 rounded-full object-cover shrink-0 border border-[#cfe3ff] dark:border-sky-700/50"
           />
           <div className="min-w-0">
-            <p className="text-xs font-medium text-white truncate">
+            <p className="text-xs font-bold text-[#0b2545] dark:text-white truncate">
               {currentMember?.displayName || user.displayName}
             </p>
-            <p className="text-[11px] text-slate-400 truncate">{currentMember?.roleName}</p>
+            <p className="text-[11px] text-[#4c6b94] dark:text-slate-400 truncate">{currentMember?.roleName}</p>
           </div>
         </div>
         <button
           onClick={handleSignOut}
           title="Keluar"
-          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-white/5 shrink-0"
+          className="p-1.5 rounded-lg text-[#4c6b94] dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-white/5 shrink-0"
         >
           <LogOut className="w-4 h-4" />
         </button>
@@ -624,24 +643,31 @@ function RetailApp() {
   );
 
   return (
-    <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div className="relative min-h-screen flex bg-gradient-to-br from-[#f2f8ff] via-[#eaf3ff] to-[#dfeeff] dark:from-[#061124] dark:via-[#08152b] dark:to-[#050d1e] text-[#0b2545] dark:text-slate-100">
+      {/* Subtle ambient curved pastel waves behind workspace content */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
+        <div className="absolute -top-32 left-[28%] w-[520px] h-[520px] rounded-full bg-white/55 dark:bg-blue-600/5 blur-2xl" />
+        <div className="absolute top-[10%] -right-24 w-[460px] h-[460px] rounded-full bg-[#cfe6ff]/50 dark:bg-sky-500/5" />
+        <div className="absolute -bottom-36 right-[18%] w-[420px] h-[420px] rounded-full bg-[#d8ecff]/60 dark:bg-blue-700/5" />
+      </div>
+
       {/* Persistent Left Sidebar matching desktop layout across mobile, tablet & laptop */}
-      <aside className="hidden md:block w-44 lg:w-64 shrink-0 sticky top-0 h-screen">
+      <aside className="relative z-20 hidden md:block w-48 lg:w-64 shrink-0 sticky top-0 h-screen shadow-[4px_0_24px_rgba(14,76,160,0.04)]">
         {sidebarContent}
       </aside>
 
       {/* Compact Persistent Left Icon Menu on narrow mobile (<768px) */}
-      <aside className="md:hidden w-14 shrink-0 sticky top-0 h-screen bg-[#0B1120] text-slate-200 flex flex-col border-r border-white/10 select-none z-20">
-        <div className="h-16 flex items-center justify-center border-b border-white/10 shrink-0">
+      <aside className="md:hidden w-14 shrink-0 sticky top-0 h-screen bg-[#f7fbff] dark:bg-[#081529] text-[#2c4a73] dark:text-slate-200 flex flex-col border-r border-[#dcebff] dark:border-sky-900/50 select-none z-20">
+        <div className="h-16 flex items-center justify-center border-b border-[#e5f0ff] dark:border-sky-900/40 shrink-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
             title="Buka menu lengkap"
-            className="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-xs text-white overflow-hidden"
+            className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs text-white overflow-hidden shadow-sm border border-[#dcebff] dark:border-sky-800/50"
             style={{
               backgroundColor: isSafeImageUrl(activeTenant.logoUrl)
                 ? '#FFFFFF'
-                : activeTenant.brandColor || '#2563EB',
+                : activeTenant.brandColor || '#007AFF',
             }}
           >
             {isSafeImageUrl(activeTenant.logoUrl) ? (
@@ -666,10 +692,10 @@ function RetailApp() {
                 onClick={() => setActiveModule(item.key)}
                 title={item.label}
                 aria-label={item.label}
-                className={`w-full h-10 flex items-center justify-center rounded-lg transition-colors ${
+                className={`w-full h-10 flex items-center justify-center rounded-xl transition-all ${
                   active
-                    ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                    ? 'bg-gradient-to-r from-[#007aff] to-[#1a8cff] text-white shadow-[0_6px_14px_rgba(0,122,255,0.28)]'
+                    : 'text-[#365580] dark:text-slate-400 hover:text-[#0b2545] dark:hover:text-white hover:bg-[#e8f2ff] dark:hover:bg-white/5'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -677,12 +703,12 @@ function RetailApp() {
             );
           })}
         </nav>
-        <div className="p-2 border-t border-white/10 flex flex-col items-center gap-2 shrink-0">
+        <div className="p-2 border-t border-[#e5f0ff] dark:border-sky-900/40 flex flex-col items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
             title="Menu lengkap"
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5"
+            className="w-9 h-9 rounded-xl flex items-center justify-center text-[#365580] dark:text-slate-400 hover:text-[#0b2545] dark:hover:text-white hover:bg-[#e8f2ff] dark:hover:bg-white/5"
             aria-label="Perluas menu"
           >
             <Menu className="w-4 h-4" />
@@ -691,7 +717,7 @@ function RetailApp() {
             type="button"
             onClick={handleSignOut}
             title="Keluar"
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-400 hover:bg-white/5"
+            className="w-9 h-9 rounded-xl flex items-center justify-center text-[#365580] dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-white/5"
             aria-label="Keluar"
           >
             <LogOut className="w-4 h-4" />
@@ -702,20 +728,20 @@ function RetailApp() {
       {/* Expandable Mobile Drawer when user wants full labels */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
-          <div className="fixed inset-0 bg-black/50" onClick={() => setMobileMenuOpen(false)} />
+          <div className="fixed inset-0 bg-[#0b2545]/35 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)} />
           <div className="relative w-64 max-w-[80vw] h-full">{sidebarContent}</div>
         </div>
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="relative z-10 flex-1 min-w-0 flex flex-col">
         {/* Top Bar Contract */}
-        <header className="sticky top-0 z-30 h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sm:gap-4">
+        <header className="sticky top-0 z-30 h-16 bg-[#f2f8ff]/80 dark:bg-[#081529]/85 backdrop-blur-md border-b border-[#dcebff]/80 dark:border-sky-900/40 px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 min-w-0">
             <div className="flex items-center gap-2 text-sm min-w-0">
-              <span className="text-slate-400 hidden sm:inline truncate">{activeTenant.slug}</span>
-              <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">/</span>
-              <span className="font-semibold text-slate-900 dark:text-white truncate">
+              <span className="text-[#4c6b94] dark:text-slate-400 hidden sm:inline truncate">{activeTenant.slug}</span>
+              <span className="text-[#b5d2f8] dark:text-slate-700 hidden sm:inline">/</span>
+              <span className="font-bold text-[#0b2545] dark:text-white truncate">
                 {activeNavMeta?.label || 'Dashboard'}
               </span>
             </div>
@@ -726,7 +752,7 @@ function RetailApp() {
               <button
                 type="button"
                 onClick={() => setDeveloperConsoleMode(true)}
-                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-blue-500/40 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40"
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full border border-[#c7e0ff] dark:border-blue-500/40 bg-white/80 dark:bg-blue-950/30 text-[#0066e0] dark:text-blue-300 hover:bg-white dark:hover:bg-blue-950/50 shadow-[0_2px_8px_rgba(14,76,160,0.06)]"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 Konsol Developer
@@ -735,7 +761,7 @@ function RetailApp() {
             <select
               value={activeBranchId}
               onChange={(e) => setActiveBranchId(e.target.value)}
-              className="hidden sm:block px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+              className="hidden sm:block px-3.5 py-1.5 text-xs font-semibold rounded-full border border-[#d2e4ff] dark:border-sky-800/60 bg-white/85 dark:bg-[#0d1f3a] text-[#0b2545] dark:text-slate-200 shadow-[0_2px_8px_rgba(14,76,160,0.05)] focus:outline-none focus:border-[#007aff]"
               aria-label="Filter cabang"
             >
               <option value="all">Semua Cabang</option>
@@ -748,7 +774,7 @@ function RetailApp() {
               onClick={refreshWorkspace}
               disabled={loadingWorkspace}
               title="Segarkan data"
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="p-2 rounded-full text-[#2c4a73] dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 transition-colors"
             >
               <RefreshCw className={`w-4 h-4 ${loadingWorkspace ? 'animate-spin' : ''}`} />
             </button>
@@ -757,33 +783,33 @@ function RetailApp() {
               <button
                 onClick={() => setNotifOpen((v) => !v)}
                 title="Notifikasi dalam aplikasi"
-                className="relative p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="relative p-2 rounded-full text-[#2c4a73] dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 transition-colors"
               >
                 <Bell className="w-4 h-4" />
                 {unreadNotifications.length > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded bg-blue-600 text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#007aff] text-white text-[10px] font-bold flex items-center justify-center tabular-nums shadow-sm">
                     {unreadNotifications.length}
                   </span>
                 )}
               </button>
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 max-w-[90vw] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-lg overflow-hidden z-40">
-                  <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                    <span className="text-xs font-semibold">Notifikasi Operasional</span>
+                <div className="absolute right-0 mt-2 w-80 max-w-[90vw] bg-white dark:bg-[#0c1a33] border border-[#dcebff] dark:border-sky-900/50 rounded-2xl shadow-[0_18px_45px_rgba(14,76,160,0.14)] overflow-hidden z-40">
+                  <div className="px-4 py-3 border-b border-[#e8f2ff] dark:border-sky-900/40 flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#0b2545] dark:text-white">Notifikasi Operasional</span>
                     {unreadNotifications.length > 0 && (
-                      <button onClick={handleMarkNotifsRead} className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline">
+                      <button onClick={handleMarkNotifsRead} className="text-[11px] font-semibold text-[#007aff] dark:text-sky-400 hover:underline">
                         Tandai dibaca
                       </button>
                     )}
                   </div>
-                  <ul className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                  <ul className="max-h-72 overflow-y-auto divide-y divide-[#eef5ff] dark:divide-sky-900/40">
                     {workspace.notifications.length === 0 ? (
-                      <li className="p-4 text-xs text-slate-500 text-center">Tidak ada notifikasi.</li>
+                      <li className="p-4 text-xs text-[#4c6b94] dark:text-slate-400 text-center">Tidak ada notifikasi.</li>
                     ) : (
                       workspace.notifications.slice(0, 10).map((n) => (
                         <li key={n.id} className="p-3.5 text-xs">
-                          <p className="font-medium text-slate-900 dark:text-white">{n.title}</p>
-                          <p className="text-slate-500 dark:text-slate-400 mt-0.5">{n.message}</p>
+                          <p className="font-semibold text-[#0b2545] dark:text-white">{n.title}</p>
+                          <p className="text-[#4c6b94] dark:text-slate-400 mt-0.5">{n.message}</p>
                         </li>
                       ))
                     )}
@@ -796,9 +822,9 @@ function RetailApp() {
               type="button"
               onClick={() => setDarkMode((v) => !v)}
               title={darkMode ? 'Ubah ke Mode Siang' : 'Ubah ke Mode Malam'}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#d2e4ff] dark:border-sky-800/60 bg-white/85 dark:bg-[#0d1f3a] text-xs font-semibold text-[#0b2545] dark:text-slate-200 hover:bg-white dark:hover:bg-[#142d52] shadow-[0_2px_8px_rgba(14,76,160,0.05)] transition-colors whitespace-nowrap shrink-0"
             >
-              {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-blue-600" />}
+              {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-[#007aff]" />}
               <span className="hidden sm:inline">{darkMode ? 'Siang' : 'Malam'}</span>
             </button>
           </div>
@@ -807,7 +833,7 @@ function RetailApp() {
         {/* Workspace Viewport */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
           {appError && (
-            <div className="mb-5 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300">
+            <div className="mb-5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300">
               {appError}
             </div>
           )}
