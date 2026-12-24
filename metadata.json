@@ -1,0 +1,6 @@
+{
+  "name": "PV2 Retail",
+  "description": "Multi-tenant SaaS Retail Management System by Project Version 2 featuring role-based access control, multi-branch POS, inventory, purchasing, CRM, accounting, HRM, BI analytics, and AI business assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
