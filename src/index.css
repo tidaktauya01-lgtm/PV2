@@ -195,8 +195,122 @@
   .animate-login-spin-slow,
   .animate-login-spin-reverse,
   .animate-login-shimmer,
-  .animate-login-particle {
+  .animate-login-particle,
+  .taptic-pop,
+  .taptic-shake,
+  .taptic-card-pulse {
     animation: none !important;
+  }
+  .taptic-btn,
+  .taptic-btn-soft {
+    transition: none !important;
+  }
+  .taptic-btn:active,
+  .taptic-btn-soft:active {
+    transform: none !important;
   }
 }
 
+/* Tactile / Taptic Engine spring physics */
+.taptic-btn {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 180ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+  will-change: transform;
+}
+
+.taptic-btn:active:not(:disabled) {
+  transform: scale(0.91) translateY(0.5px);
+  transition:
+    transform 55ms cubic-bezier(0.25, 0.8, 0.4, 1),
+    box-shadow 55ms ease;
+}
+
+.taptic-btn-soft {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 180ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+  will-change: transform;
+}
+
+.taptic-btn-soft:active:not(:disabled) {
+  transform: scale(0.965);
+  transition:
+    transform 55ms cubic-bezier(0.25, 0.8, 0.4, 1),
+    box-shadow 55ms ease;
+}
+
+@keyframes taptic-pop {
+  0% {
+    transform: scale(1);
+  }
+  32% {
+    transform: scale(1.16);
+  }
+  64% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes taptic-card-pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 8px 24px rgba(14, 76, 160, 0.06);
+  }
+  30% {
+    transform: scale(0.965);
+    box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.22), 0 8px 20px rgba(0, 122, 255, 0.16);
+  }
+  70% {
+    transform: scale(1.015);
+    box-shadow: 0 12px 28px rgba(0, 122, 255, 0.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes taptic-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  45% {
+    transform: translateX(4px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+  88% {
+    transform: translateX(2px);
+  }
+}
+
+.taptic-pop {
+  animation: taptic-pop 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.taptic-card-pulse {
+  animation: taptic-card-pulse 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.taptic-shake {
+  animation: taptic-shake 280ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}

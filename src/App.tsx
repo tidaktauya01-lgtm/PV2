@@ -21,11 +21,14 @@ import {
   Truck,
   UserCog,
   Users,
+  Vibrate,
+  VibrateOff,
   X,
 } from 'lucide-react';
 import { auth, PLATFORM_ADMIN_EMAIL } from './lib/firebase';
 import { hasPermission } from './lib/permissions';
 import { isSafeImageUrl } from './lib/imageUpload';
+import { isTapticEnabled, setTapticEnabled, triggerTaptic } from './lib/taptic';
 import {
   autoClaimPendingInvites,
   getOrCreateUserProfile,
@@ -123,6 +126,7 @@ function RetailApp() {
   const [appBranding, setAppBranding] = useState<PlatformBrandingConfig>(() =>
     readCachedPlatformBranding(),
   );
+  const [tapticOn, setTapticOn] = useState<boolean>(() => isTapticEnabled());
 
   const isPlatformAdmin = Boolean(
     user && user.emailVerified && user.email === PLATFORM_ADMIN_EMAIL,
@@ -596,10 +600,11 @@ function RetailApp() {
             <button
               key={item.key}
               onClick={() => {
+                triggerTaptic('selection');
                 setActiveModule(item.key);
                 setMobileMenuOpen(false);
               }}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
+              className={`taptic-btn-soft w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap ${
                 active
                   ? 'bg-gradient-to-r from-[#007aff] to-[#1a8cff] text-white shadow-[0_8px_20px_rgba(0,122,255,0.28)]'
                   : 'text-[#2c4a73] dark:text-slate-400 hover:text-[#0b2545] dark:hover:text-white hover:bg-[#e8f2ff] dark:hover:bg-white/5'
@@ -632,9 +637,12 @@ function RetailApp() {
           </div>
         </div>
         <button
-          onClick={handleSignOut}
+          onClick={() => {
+            triggerTaptic('warning');
+            handleSignOut();
+          }}
           title="Keluar"
-          className="p-1.5 rounded-lg text-[#4c6b94] dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-white/5 shrink-0"
+          className="taptic-btn p-1.5 rounded-lg text-[#4c6b94] dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-white/5 shrink-0"
         >
           <LogOut className="w-4 h-4" />
         </button>
@@ -689,10 +697,13 @@ function RetailApp() {
               <button
                 key={item.key}
                 type="button"
-                onClick={() => setActiveModule(item.key)}
+                onClick={() => {
+                  triggerTaptic('selection');
+                  setActiveModule(item.key);
+                }}
                 title={item.label}
                 aria-label={item.label}
-                className={`w-full h-10 flex items-center justify-center rounded-xl transition-all ${
+                className={`taptic-btn w-full h-10 flex items-center justify-center rounded-xl ${
                   active
                     ? 'bg-gradient-to-r from-[#007aff] to-[#1a8cff] text-white shadow-[0_6px_14px_rgba(0,122,255,0.28)]'
                     : 'text-[#365580] dark:text-slate-400 hover:text-[#0b2545] dark:hover:text-white hover:bg-[#e8f2ff] dark:hover:bg-white/5'
@@ -771,19 +782,45 @@ function RetailApp() {
             </select>
 
             <button
-              onClick={refreshWorkspace}
+              type="button"
+              onClick={() => {
+                triggerTaptic('light');
+                refreshWorkspace();
+              }}
               disabled={loadingWorkspace}
               title="Segarkan data"
-              className="p-2 rounded-full text-[#2c4a73] dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 transition-colors"
+              className="taptic-btn p-2 rounded-full text-[#2c4a73] dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800"
             >
               <RefreshCw className={`w-4 h-4 ${loadingWorkspace ? 'animate-spin' : ''}`} />
             </button>
 
+            <button
+              type="button"
+              onClick={() => {
+                const next = !tapticOn;
+                setTapticOn(next);
+                setTapticEnabled(next);
+                if (next) triggerTaptic('medium');
+              }}
+              title={tapticOn ? 'Taptic Engine Aktif (klik untuk matikan)' : 'Taptic Engine Nonaktif (klik untuk aktifkan)'}
+              aria-label="Toggle Taptic Engine"
+              className={`taptic-btn p-2 rounded-full ${
+                tapticOn
+                  ? 'text-[#007aff] dark:text-sky-400 bg-white/75 dark:bg-[#0d1f3a] border border-[#d2e4ff] dark:border-sky-800/60 shadow-[0_2px_8px_rgba(14,76,160,0.05)]'
+                  : 'text-[#6c86ab] dark:text-slate-500 hover:bg-white/80 dark:hover:bg-slate-800'
+              }`}
+            >
+              {tapticOn ? <Vibrate className="w-4 h-4" /> : <VibrateOff className="w-4 h-4" />}
+            </button>
+
             <div className="relative">
               <button
-                onClick={() => setNotifOpen((v) => !v)}
+                onClick={() => {
+                  triggerTaptic('selection');
+                  setNotifOpen((v) => !v);
+                }}
                 title="Notifikasi dalam aplikasi"
-                className="relative p-2 rounded-full text-[#2c4a73] dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800 transition-colors"
+                className="taptic-btn relative p-2 rounded-full text-[#2c4a73] dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-800"
               >
                 <Bell className="w-4 h-4" />
                 {unreadNotifications.length > 0 && (
@@ -820,9 +857,12 @@ function RetailApp() {
 
             <button
               type="button"
-              onClick={() => setDarkMode((v) => !v)}
+              onClick={() => {
+                triggerTaptic('selection');
+                setDarkMode((v) => !v);
+              }}
               title={darkMode ? 'Ubah ke Mode Siang' : 'Ubah ke Mode Malam'}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#d2e4ff] dark:border-sky-800/60 bg-white/85 dark:bg-[#0d1f3a] text-xs font-semibold text-[#0b2545] dark:text-slate-200 hover:bg-white dark:hover:bg-[#142d52] shadow-[0_2px_8px_rgba(14,76,160,0.05)] transition-colors whitespace-nowrap shrink-0"
+              className="taptic-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#d2e4ff] dark:border-sky-800/60 bg-white/85 dark:bg-[#0d1f3a] text-xs font-semibold text-[#0b2545] dark:text-slate-200 hover:bg-white dark:hover:bg-[#142d52] shadow-[0_2px_8px_rgba(14,76,160,0.05)] whitespace-nowrap shrink-0"
             >
               {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-[#007aff]" />}
               <span className="hidden sm:inline">{darkMode ? 'Siang' : 'Malam'}</span>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Barcode,
   Maximize2,
@@ -22,6 +22,7 @@ import {
 } from '../services/firestoreService';
 import { formatCurrency, formatDateTime, makeId } from '../lib/permissions';
 import { isSafeImageUrl } from '../lib/imageUpload';
+import { triggerTaptic } from '../lib/taptic';
 import { QrisDisplay } from './QrisDisplay';
 import {
   Account,
@@ -98,6 +99,36 @@ export function PosModule({
   const [voidTarget, setVoidTarget] = useState<Sale | null>(null);
   const [voidReason, setVoidReason] = useState('');
   const [qrisModalOpen, setQrisModalOpen] = useState(false);
+  const [pulsedProductId, setPulsedProductId] = useState<string | null>(null);
+  const [shakenProductId, setShakenProductId] = useState<string | null>(null);
+  const [orderPopTick, setOrderPopTick] = useState(0);
+  const pulseTimerRef = useRef<number | null>(null);
+  const shakeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
+      if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
+    };
+  }, []);
+
+  const flashProductPulse = (productId: string) => {
+    if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
+    setPulsedProductId(null);
+    window.requestAnimationFrame(() => {
+      setPulsedProductId(productId);
+      pulseTimerRef.current = window.setTimeout(() => setPulsedProductId(null), 340);
+    });
+  };
+
+  const flashProductShake = (productId: string) => {
+    if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
+    setShakenProductId(null);
+    window.requestAnimationFrame(() => {
+      setShakenProductId(productId);
+      shakeTimerRef.current = window.setTimeout(() => setShakenProductId(null), 300);
+    });
+  };
 
   const hasQrisConfigured = Boolean(tenant.qrisPayload?.trim() || tenant.qrisImageUrl?.trim());
   const orderTypeLabel = orderType === 'dine' ? 'Di Tempat' : orderType === 'pickup' ? 'Ambil' : 'Antar';
@@ -139,18 +170,27 @@ export function PosModule({
   const addToCart = (prod: Product) => {
     const avail = prod.branchStock?.[effectiveBranchId] ?? 0;
     if (avail <= 0) {
+      triggerTaptic('warning');
+      flashProductShake(prod.id);
       setError(`Stok ${prod.name} di ${activeBranch?.name || 'cabang ini'} sedang habis.`);
       return;
     }
+    const existing = cart.find((r) => r.product.id === prod.id);
+    if (existing && existing.qty + 1 > avail) {
+      triggerTaptic('warning');
+      flashProductShake(prod.id);
+      setError(`Maksimal stok tersedia untuk ${prod.name} adalah ${avail} ${prod.unit}.`);
+      return;
+    }
     setError('');
+    triggerTaptic('medium');
+    flashProductPulse(prod.id);
+    setOrderPopTick((v) => v + 1);
     setCart((prev) => {
       const idx = prev.findIndex((r) => r.product.id === prod.id);
       if (idx >= 0) {
         const nextQty = prev[idx].qty + 1;
-        if (nextQty > avail) {
-          setError(`Maksimal stok tersedia untuk ${prod.name} adalah ${avail} ${prod.unit}.`);
-          return prev;
-        }
+        if (nextQty > avail) return prev;
         return prev.map((r, i) => (i === idx ? { ...r, qty: nextQty } : r));
       }
       return [...prev, { product: prod, qty: 1, discountPercent: prod.discountPercent || 0 }];
@@ -172,6 +212,16 @@ export function PosModule({
   };
 
   const updateCartQty = (productId: string, delta: number) => {
+    const item = cart.find((r) => r.product.id === productId);
+    if (item && delta > 0) {
+      const avail = item.product.branchStock?.[effectiveBranchId] ?? 0;
+      if (item.qty + delta > avail) {
+        triggerTaptic('warning');
+        return;
+      }
+    }
+    triggerTaptic('light');
+    setOrderPopTick((v) => v + 1);
     setCart((prev) =>
       prev
         .map((r) => {
@@ -201,8 +251,12 @@ export function PosModule({
   }, [cart, selectedCustomer, orderDiscountPct, applyTax, tenant.taxRate]);
 
   const handleCheckout = async () => {
-    if (!cart.length) return;
+    if (!cart.length) {
+      triggerTaptic('warning');
+      return;
+    }
     if (paymentMethod === 'credit' && !selectedCustomer) {
+      triggerTaptic('warning');
       setError('Pilih pelanggan CRM terlebih dahulu untuk transaksi tempo/piutang.');
       return;
     }
@@ -216,6 +270,7 @@ export function PosModule({
     if (paymentMethod === 'cash') {
       const tendered = Number(cashTendered) || totals.total;
       if (tendered < totals.total) {
+        triggerTaptic('warning');
         setError('Nominal uang tunai kurang dari total tagihan.');
         return;
       }
@@ -225,6 +280,7 @@ export function PosModule({
     } else if (paymentMethod === 'split') {
       const cp = Math.max(0, Number(splitCash) || 0);
       if (cp > totals.total) {
+        triggerTaptic('warning');
         setError('Porsi tunai melebihi total tagihan.');
         return;
       }
@@ -296,6 +352,7 @@ export function PosModule({
         accounts,
       });
 
+      triggerTaptic('success');
       setReceiptSale(sale);
       setCart([]);
       setCashTendered('');
@@ -305,6 +362,7 @@ export function PosModule({
       setFeedback(`Transaksi ${sale.invoiceNo} berhasil disimpan.`);
       await onRefresh();
     } catch (err) {
+      triggerTaptic('error');
       setError(err instanceof Error ? err.message : 'Gagal menyelesaikan transaksi.');
     } finally {
       setBusy(false);
@@ -331,9 +389,11 @@ export function PosModule({
       };
       await upsertTenantDoc(tenant.id, 'cashShifts', shift);
       await logAudit(tenant.id, { uid: member.uid, name: member.displayName, role: member.roleName }, 'SHIFT_OPENED', 'pos', `Membuka shift kasir di ${shift.branchName} modal ${shift.openingCash}.`, shift.id);
+      triggerTaptic('success');
       setFeedback('Shift kasir berhasil dibuka.');
       await onRefresh();
     } catch (err) {
+      triggerTaptic('error');
       setError(err instanceof Error ? err.message : 'Gagal membuka shift.');
     } finally {
       setBusy(false);
@@ -355,10 +415,12 @@ export function PosModule({
         closedAt: new Date().toISOString(),
       });
       await logAudit(tenant.id, { uid: member.uid, name: member.displayName, role: member.roleName }, 'SHIFT_CLOSED', 'pos', `Menutup shift kasir selisih ${closing - expected}.`, openShift.id);
+      triggerTaptic('success');
       setClosingCashInput('');
       setFeedback('Shift kasir berhasil ditutup dan direkap.');
       await onRefresh();
     } catch (err) {
+      triggerTaptic('error');
       setError(err instanceof Error ? err.message : 'Gagal menutup shift.');
     } finally {
       setBusy(false);
@@ -375,11 +437,13 @@ export function PosModule({
         updatedAt: new Date().toISOString(),
       });
       await logAudit(tenant.id, { uid: member.uid, name: member.displayName, role: member.roleName }, 'SALE_VOIDED', 'pos', `Membatalkan transaksi ${voidTarget.invoiceNo}: ${voidReason.trim()}`, voidTarget.id);
+      triggerTaptic('warning');
       setVoidTarget(null);
       setVoidReason('');
       setFeedback('Transaksi telah dibatalkan.');
       await onRefresh();
     } catch (err) {
+      triggerTaptic('error');
       setError(err instanceof Error ? err.message : 'Gagal membatalkan transaksi.');
     } finally {
       setBusy(false);
@@ -432,8 +496,11 @@ export function PosModule({
             ].map((t) => (
               <button
                 key={t.id}
-                onClick={() => setTab(t.id as typeof tab)}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap shrink-0 ${
+                onClick={() => {
+                  triggerTaptic('selection');
+                  setTab(t.id as typeof tab);
+                }}
+                className={`taptic-btn px-3.5 py-1.5 text-xs font-semibold rounded-full whitespace-nowrap shrink-0 ${
                   tab === t.id
                     ? 'bg-[#007aff] text-white shadow-[0_4px_12px_rgba(0,122,255,0.28)]'
                     : 'text-[#1e3d6b] dark:text-slate-300 hover:text-[#0b2545] dark:hover:text-white'
@@ -487,8 +554,11 @@ export function PosModule({
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
               <button
                 type="button"
-                onClick={() => setCatFilter('all')}
-                className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+                onClick={() => {
+                  triggerTaptic('selection');
+                  setCatFilter('all');
+                }}
+                className={`taptic-btn px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 ${
                   catFilter === 'all'
                     ? 'bg-[#007aff] text-white shadow-[0_6px_14px_rgba(0,122,255,0.28)]'
                     : 'bg-white/90 dark:bg-[#0d1f3a] border border-[#d6e7ff] dark:border-sky-800/60 text-[#1e3d6b] dark:text-slate-300 hover:bg-white dark:hover:bg-[#142d52]'
@@ -500,8 +570,11 @@ export function PosModule({
                 <button
                   key={c.id}
                   type="button"
-                  onClick={() => setCatFilter(c.id)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+                  onClick={() => {
+                    triggerTaptic('selection');
+                    setCatFilter(c.id);
+                  }}
+                  className={`taptic-btn px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 ${
                     catFilter === c.id
                       ? 'bg-[#007aff] text-white shadow-[0_6px_14px_rgba(0,122,255,0.28)]'
                       : 'bg-white/90 dark:bg-[#0d1f3a] border border-[#d6e7ff] dark:border-sky-800/60 text-[#1e3d6b] dark:text-slate-300 hover:bg-white dark:hover:bg-[#142d52]'
@@ -525,17 +598,17 @@ export function PosModule({
                   const stockQty = p.branchStock?.[effectiveBranchId] ?? 0;
                   const outOfStock = stockQty <= 0;
                   const hasImg = isSafeImageUrl(p.imageUrl);
+                  const isPulsing = pulsedProductId === p.id;
+                  const isShaking = shakenProductId === p.id;
                   return (
                     <div
                       key={p.id}
-                      onClick={() => {
-                        if (!outOfStock) addToCart(p);
-                      }}
-                      className={`group bg-white dark:bg-[#0c1a33] border border-[#dcebff] dark:border-sky-900/50 rounded-2xl p-2.5 lg:p-3.5 flex flex-col gap-2 lg:gap-3 shadow-[0_8px_24px_rgba(14,76,160,0.06)] transition-all ${
+                      onClick={() => addToCart(p)}
+                      className={`taptic-btn-soft group bg-white dark:bg-[#0c1a33] border border-[#dcebff] dark:border-sky-900/50 rounded-2xl p-2.5 lg:p-3.5 flex flex-col gap-2 lg:gap-3 shadow-[0_8px_24px_rgba(14,76,160,0.06)] ${
                         outOfStock
                           ? 'opacity-90 cursor-not-allowed'
                           : 'cursor-pointer hover:border-[#007aff]/60 hover:shadow-[0_12px_28px_rgba(0,122,255,0.12)]'
-                      }`}
+                      } ${isPulsing ? 'taptic-card-pulse' : ''} ${isShaking ? 'taptic-shake' : ''}`}
                     >
                       {/* Centered Product Photo */}
                       <div className="relative aspect-[4/3] rounded-xl bg-[#f5f9ff] dark:bg-slate-800/70 overflow-hidden flex items-center justify-center">
@@ -586,15 +659,15 @@ export function PosModule({
                         </span>
                         <button
                           type="button"
-                          disabled={outOfStock}
+                          aria-disabled={outOfStock}
                           onClick={(e) => {
                             e.stopPropagation();
                             addToCart(p);
                           }}
-                          className={`px-2.5 lg:px-3.5 py-1 lg:py-1.5 rounded-full text-[10px] lg:text-[11px] font-semibold transition-all shrink-0 ${
+                          className={`taptic-btn px-2.5 lg:px-3.5 py-1 lg:py-1.5 rounded-full text-[10px] lg:text-[11px] font-semibold shrink-0 cursor-pointer ${
                             outOfStock
-                              ? 'bg-[#e3efff] dark:bg-slate-800 text-[#2c4f7c] dark:text-slate-400'
-                              : 'bg-[#007aff] hover:bg-[#0066e0] text-white shadow-[0_4px_12px_rgba(0,122,255,0.24)]'
+                              ? 'bg-[#e3efff] dark:bg-slate-800 text-[#2c4f7c] dark:text-slate-400 hover:bg-[#d7e7ff]'
+                              : 'bg-[#007aff] hover:bg-[#0066e0] text-white shadow-[0_4px_12px_rgba(0,122,255,0.24)] active:shadow-[0_2px_6px_rgba(0,122,255,0.3)]'
                           }`}
                         >
                           {outOfStock ? 'Habis' : 'Tambah'}
@@ -611,19 +684,25 @@ export function PosModule({
           <div className="col-span-4 bg-white dark:bg-[#0c1a33] border border-[#dcebff] dark:border-sky-900/50 rounded-2xl lg:rounded-3xl p-3.5 lg:p-5 space-y-3.5 lg:space-y-4 shadow-[0_14px_38px_rgba(14,76,160,0.09)] sticky top-20">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-[#e6f1ff] dark:bg-blue-950/60 flex items-center justify-center text-[#007aff] dark:text-sky-400">
+                <div
+                  key={`bag-${orderPopTick}`}
+                  className={`w-7 h-7 rounded-lg bg-[#e6f1ff] dark:bg-blue-950/60 flex items-center justify-center text-[#007aff] dark:text-sky-400 ${orderPopTick > 0 ? 'taptic-pop' : ''}`}
+                >
                   <ShoppingBag className="w-4 h-4" />
                 </div>
                 <h2 className="text-base font-bold text-[#0b2545] dark:text-white">
-                  Pesanan ({totals.itemsCount})
+                  Pesanan (<span key={`cnt-${orderPopTick}`} className={`inline-block tabular-nums ${orderPopTick > 0 ? 'taptic-pop' : ''}`}>{totals.itemsCount}</span>)
                 </h2>
               </div>
               {cart.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setCart([])}
+                  onClick={() => {
+                    triggerTaptic('warning');
+                    setCart([]);
+                  }}
                   title="Kosongkan keranjang"
-                  className="p-1.5 rounded-full border border-[#dcebff] dark:border-slate-700 text-[#4c6b94] hover:text-rose-600 hover:border-rose-200 transition-colors"
+                  className="taptic-btn p-1.5 rounded-full border border-[#dcebff] dark:border-slate-700 text-[#4c6b94] hover:text-rose-600 hover:border-rose-200"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -640,8 +719,11 @@ export function PosModule({
                 <button
                   key={ot.id}
                   type="button"
-                  onClick={() => setOrderType(ot.id as typeof orderType)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+                  onClick={() => {
+                    triggerTaptic('selection');
+                    setOrderType(ot.id as typeof orderType);
+                  }}
+                  className={`taptic-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border ${
                     orderType === ot.id
                       ? 'bg-[#007aff] text-white border-[#007aff] shadow-[0_6px_14px_rgba(0,122,255,0.25)]'
                       : 'bg-[#f4f8ff] dark:bg-[#081529] text-[#1e3d6b] dark:text-slate-300 border-[#dcebff] dark:border-sky-900/50 hover:bg-[#e8f2ff] dark:hover:bg-[#102546]'
@@ -686,8 +768,11 @@ export function PosModule({
                           </p>
                           <button
                             type="button"
-                            onClick={() => setCart((p) => p.filter((x) => x.product.id !== r.product.id))}
-                            className="text-slate-400 hover:text-rose-600 shrink-0"
+                            onClick={() => {
+                              triggerTaptic('warning');
+                              setCart((p) => p.filter((x) => x.product.id !== r.product.id));
+                            }}
+                            className="taptic-btn text-slate-400 hover:text-rose-600 shrink-0"
                             aria-label="Hapus item"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -704,7 +789,7 @@ export function PosModule({
                             <button
                               type="button"
                               onClick={() => updateCartQty(r.product.id, 1)}
-                              className="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center hover:border-blue-500"
+                              className="taptic-btn w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center hover:border-[#007aff] hover:text-[#007aff]"
                               aria-label="Tambah"
                             >
                               <Plus className="w-3 h-3" />
@@ -715,7 +800,7 @@ export function PosModule({
                             <button
                               type="button"
                               onClick={() => updateCartQty(r.product.id, -1)}
-                              className="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center hover:border-rose-400"
+                              className="taptic-btn w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center hover:border-rose-400 hover:text-rose-500"
                               aria-label="Kurangi"
                             >
                               <Minus className="w-3 h-3" />
@@ -767,7 +852,10 @@ export function PosModule({
                     <input
                       type="checkbox"
                       checked={applyTax}
-                      onChange={(e) => setApplyTax(e.target.checked)}
+                      onChange={(e) => {
+                        triggerTaptic('selection');
+                        setApplyTax(e.target.checked);
+                      }}
                       className="rounded accent-[#007aff]"
                     />
                     Pajak {tenant.taxRate}%
@@ -778,7 +866,10 @@ export function PosModule({
 
             {/* Order Totals Summary Bar matching pastel-blue pill */}
             <div className="space-y-2 pt-2 text-xs">
-              <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#e6f1ff] dark:bg-blue-950/50 border border-[#cfe3ff] dark:border-sky-800/40 font-semibold text-[#0b2545] dark:text-white">
+              <div
+                key={`sum-${orderPopTick}`}
+                className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#e6f1ff] dark:bg-blue-950/50 border border-[#cfe3ff] dark:border-sky-800/40 font-semibold text-[#0b2545] dark:text-white ${orderPopTick > 0 ? 'taptic-card-pulse' : ''}`}
+              >
                 <span>Item ({totals.itemsCount})</span>
                 <span className="font-mono font-bold tabular-nums text-[#007aff] dark:text-sky-400">
                   {formatCurrency(totals.subtotal, tenant.currency)}
@@ -823,8 +914,11 @@ export function PosModule({
                   <button
                     key={m.id}
                     type="button"
-                    onClick={() => setPaymentMethod(m.id as Sale['paymentMethod'])}
-                    className={`py-2 px-2 text-xs font-semibold rounded-xl border transition-all ${
+                    onClick={() => {
+                      triggerTaptic('selection');
+                      setPaymentMethod(m.id as Sale['paymentMethod']);
+                    }}
+                    className={`taptic-btn py-2 px-2 text-xs font-semibold rounded-xl border ${
                       paymentMethod === m.id
                         ? 'bg-[#007aff] text-white border-[#007aff] shadow-[0_4px_12px_rgba(0,122,255,0.25)]'
                         : 'bg-[#f4f8ff] dark:bg-[#081529] border-[#dcebff] dark:border-sky-900/50 text-[#1e3d6b] dark:text-slate-300 hover:bg-[#e8f2ff] dark:hover:bg-[#102546]'
@@ -871,8 +965,11 @@ export function PosModule({
                       />
                       <button
                         type="button"
-                        onClick={() => setQrisModalOpen(true)}
-                        className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-[#dcebff] dark:border-sky-900/50 bg-[#f6faff] dark:bg-[#081529] text-xs font-semibold text-[#1e3d6b] dark:text-slate-200 hover:bg-[#e8f2ff] dark:hover:bg-[#102546] transition-colors"
+                        onClick={() => {
+                          triggerTaptic('light');
+                          setQrisModalOpen(true);
+                        }}
+                        className="taptic-btn-soft w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-[#dcebff] dark:border-sky-900/50 bg-[#f6faff] dark:bg-[#081529] text-xs font-semibold text-[#1e3d6b] dark:text-slate-200 hover:bg-[#e8f2ff] dark:hover:bg-[#102546]"
                       >
                         <Maximize2 className="w-3.5 h-3.5 text-[#007aff]" />
                         Perbesar Layar QRIS untuk Pembeli
@@ -927,7 +1024,7 @@ export function PosModule({
             <button
               onClick={handleCheckout}
               disabled={busy || cart.length === 0}
-              className="w-full py-3 px-4 rounded-full bg-[#007aff] hover:bg-[#0066d6] text-white text-sm font-bold shadow-[0_10px_22px_rgba(0,122,255,0.28)] transition-all disabled:opacity-50 disabled:shadow-none"
+              className="taptic-btn-soft w-full py-3 px-4 rounded-full bg-[#007aff] hover:bg-[#0066d6] text-white text-sm font-bold shadow-[0_10px_22px_rgba(0,122,255,0.28)] disabled:opacity-50 disabled:shadow-none"
             >
               {busy ? 'Memproses...' : 'Checkout'}
             </button>
@@ -1017,7 +1114,7 @@ export function PosModule({
                 <button
                   onClick={handleOpenShift}
                   disabled={busy}
-                  className="w-full py-2.5 rounded-lg bg-slate-900 dark:bg-blue-600 text-white text-sm font-medium hover:bg-slate-800"
+                  className="taptic-btn-soft w-full py-2.5 rounded-full bg-[#007aff] hover:bg-[#0066d6] text-white text-sm font-semibold shadow-[0_8px_18px_rgba(0,122,255,0.24)]"
                 >
                   Buka Shift
                 </button>
@@ -1060,9 +1157,9 @@ export function PosModule({
                 <button
                   onClick={handleCloseShift}
                   disabled={busy}
-                  className="w-full py-2.5 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-500"
+                  className="taptic-btn-soft w-full py-2.5 rounded-full bg-rose-600 text-white text-sm font-semibold hover:bg-rose-500"
                 >
-                  Tutup & Rekap Shift
+                  Tutup &amp; Rekap Shift
                 </button>
               </>
             )}
@@ -1162,15 +1259,21 @@ export function PosModule({
             </div>
             <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2 bg-slate-50 dark:bg-slate-950">
               <button
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 dark:bg-blue-600 text-white text-xs font-medium"
+                onClick={() => {
+                  triggerTaptic('light');
+                  window.print();
+                }}
+                className="taptic-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#007aff] hover:bg-[#0066d6] text-white text-xs font-medium"
               >
                 <Printer className="w-3.5 h-3.5" />
                 Cetak Struk
               </button>
               <button
-                onClick={() => setReceiptSale(null)}
-                className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300"
+                onClick={() => {
+                  triggerTaptic('selection');
+                  setReceiptSale(null);
+                }}
+                className="taptic-btn px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300"
               >
                 Tutup
               </button>
@@ -1246,8 +1349,11 @@ export function PosModule({
             <div className="flex gap-2">
               <button
                 type="button"
-                onClick={() => setQrisModalOpen(false)}
-                className="flex-1 py-2.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                onClick={() => {
+                  triggerTaptic('selection');
+                  setQrisModalOpen(false);
+                }}
+                className="taptic-btn flex-1 py-2.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300"
               >
                 Tutup
               </button>
@@ -1255,10 +1361,11 @@ export function PosModule({
                 type="button"
                 disabled={busy || cart.length === 0}
                 onClick={async () => {
+                  triggerTaptic('light');
                   setQrisModalOpen(false);
                   await handleCheckout();
                 }}
-                className="flex-1 py-2.5 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-50"
+                className="taptic-btn-soft flex-1 py-2.5 text-xs font-semibold rounded-lg bg-[#007aff] hover:bg-[#0066d6] text-white disabled:opacity-50"
               >
                 Pembayaran Diterima
               </button>
